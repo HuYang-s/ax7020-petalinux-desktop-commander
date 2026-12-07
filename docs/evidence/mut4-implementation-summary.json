@@ -1,0 +1,40 @@
+{
+  "profile": "multi_capture",
+  "hardware_id": "0x4d555434",
+  "firmware_sha256": "3bd08be8b3b3e77f3c38e3e2126adf0048161a3c690d55d754f765a82427265e",
+  "vivado": "2023.1",
+  "resources": {
+    "LUT": {
+      "used": 17584,
+      "total": 53200,
+      "free": 35616
+    },
+    "FF": {
+      "used": 12713,
+      "total": 106400,
+      "free": 93687
+    },
+    "BRAM": {
+      "used": 3,
+      "total": 140,
+      "free": 137
+    },
+    "DSP": {
+      "used": 0,
+      "total": 220,
+      "free": 220
+    }
+  },
+  "timing_ns": {
+    "WNS": 0.201,
+    "WHS": 0.044
+  },
+  "power_estimate_W": 1.871,
+  "power_confidence": "Low",
+  "report_sha256": {
+    "drc.rpt": "8e5faae6346c62fcbeb5d2bc1ab468aa31e8e73165180cda81c19719a0ab777f",
+    "per2_top_power_routed.rpt": "754afcda4f71977755e0bfc7abcdcd1ad88b2ea3558afc2b2dd5a9f4e5c24f0f",
+    "timing.rpt": "05edc97439cea54defee4879e9261161543d2111c0dd70da29404360b75225d6",
+    "utilization.rpt": "cb7d1aeee84d1264fc979e7629cadef2158f95f41bbd4410a66d49c1c530953b"
+  }
+}

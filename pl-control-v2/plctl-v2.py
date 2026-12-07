@@ -56,9 +56,9 @@ def overlay_blob():
     p = ROOT / "firmware-v2/axi_control.dts"
     verify("v2")  # also authenticates common UIO-only DTS by its local hash manifest
     out = ROOT / "firmware-v2/uio-only.dtbo"
-    subprocess.run(["dtc", "-@", "-I", "dts", "-O", "dtb", "-o",
-                    str(out), str(p)], check=True)
-    return out.read_bytes()
+    from dt_context import compile_overlay
+    # Compile after the old node-only overlay is removed (see program).
+    return compile_overlay(p, REGION, out)
 
 def find_uio(name):
     address, node = DEVICES[name]
@@ -153,7 +153,6 @@ def program(profile, isolated, replace):
     if not isolated:
         raise RuntimeError("Disconnect external PL wiring and actuator power first.")
     fw,name=verify(profile)
-    blob=overlay_blob()
     if not REGIONS.is_dir() or not DRIVER.is_dir():
         raise RuntimeError("kernel prerequisites missing")
     if read(MANAGER/"flags")!="0":
@@ -183,6 +182,7 @@ def program(profile, isolated, replace):
         raise RuntimeError("residual UIO/DT nodes: do not reconfigure")
     if (REGION/"firmware-name").exists():
         raise RuntimeError("residual firmware-name property")
+    blob=overlay_blob()
     original=FW_PATH.read_bytes()
     if not original.endswith(b"\n"):
         raise RuntimeError("unexpected firmware path format")

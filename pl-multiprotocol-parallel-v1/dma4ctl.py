@@ -37,8 +37,8 @@ def attach(p):
  for k in ("#address-cells","#size-cells"):
   if (REGION/k).read_bytes()!=b"\0\0\0\1":raise RuntimeError("region cells")
  out=FW/"dma.dtbo"
- subprocess.run(["dtc","-I","dts","-O","dtb","-o",str(out),str(FW/"dma.dts")],check=True)
- blob=out.read_bytes()
+ from dt_context import compile_overlay
+ blob=compile_overlay(FW/"dma.dts",REGION,out)
  OVERLAY.mkdir()
  try:
   with (OVERLAY/"dtbo").open("wb",buffering=0) as f:

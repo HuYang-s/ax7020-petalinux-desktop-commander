@@ -1,0 +1,61 @@
+{
+  "cycles": 30,
+  "new_overlay_warnings": 0,
+  "old_warning_lines": [
+    "[ 2283.449595] OF: overlay: overlay changeset pre-apply notifier error -2, target: /fpga-full",
+    "[ 2322.871548] OF: overlay: WARNING: memory leak will occur if overlay removed, property: /fpga-full/firmware-name",
+    "[ 6238.092281] OF: overlay: WARNING: memory leak will occur if overlay removed, property: /__symbols__/axidma"
+  ],
+  "memory_kib": [
+    {
+      "cycle": 0,
+      "MemAvailable": 918964,
+      "Slab": 14220,
+      "SUnreclaim": 6348,
+      "SReclaimable": 7872
+    },
+    {
+      "cycle": 5,
+      "MemAvailable": 919384,
+      "Slab": 14312,
+      "SUnreclaim": 6420,
+      "SReclaimable": 7892
+    },
+    {
+      "cycle": 10,
+      "MemAvailable": 919228,
+      "Slab": 14364,
+      "SUnreclaim": 6464,
+      "SReclaimable": 7900
+    },
+    {
+      "cycle": 15,
+      "MemAvailable": 898216,
+      "Slab": 14452,
+      "SUnreclaim": 6548,
+      "SReclaimable": 7904
+    },
+    {
+      "cycle": 20,
+      "MemAvailable": 898388,
+      "Slab": 14472,
+      "SUnreclaim": 6568,
+      "SReclaimable": 7904
+    },
+    {
+      "cycle": 25,
+      "MemAvailable": 899036,
+      "Slab": 14468,
+      "SUnreclaim": 6564,
+      "SReclaimable": 7904
+    },
+    {
+      "cycle": 30,
+      "MemAvailable": 897932,
+      "Slab": 14472,
+      "SUnreclaim": 6564,
+      "SReclaimable": 7908
+    }
+  ],
+  "elapsed_s": 29.133388762998948
+}

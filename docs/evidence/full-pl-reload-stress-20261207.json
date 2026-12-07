@@ -1,0 +1,100 @@
+{
+  "cycles": 100,
+  "new_overlay_warnings": 0,
+  "journal_warning_lines": [
+    "[ 2283.449595] ax7020-v61 kernel: OF: overlay: overlay changeset pre-apply notifier error -2, target: /fpga-full",
+    "[ 2322.871548] ax7020-v61 kernel: OF: overlay: WARNING: memory leak will occur if overlay removed, property: /fpga-full/firmware-name",
+    "[ 6238.092281] ax7020-v61 kernel: OF: overlay: WARNING: memory leak will occur if overlay removed, property: /__symbols__/axidma"
+  ],
+  "memory_kib": [
+    {
+      "cycle": 0,
+      "MemAvailable": 909612,
+      "Slab": 14184,
+      "SUnreclaim": 6292,
+      "SReclaimable": 7892,
+      "CmaFree": 2504
+    },
+    {
+      "cycle": 10,
+      "MemAvailable": 908896,
+      "Slab": 14556,
+      "SUnreclaim": 6556,
+      "SReclaimable": 8000,
+      "CmaFree": 2440
+    },
+    {
+      "cycle": 20,
+      "MemAvailable": 908404,
+      "Slab": 14584,
+      "SUnreclaim": 6576,
+      "SReclaimable": 8008,
+      "CmaFree": 2432
+    },
+    {
+      "cycle": 30,
+      "MemAvailable": 908128,
+      "Slab": 14572,
+      "SUnreclaim": 6564,
+      "SReclaimable": 8008,
+      "CmaFree": 2412
+    },
+    {
+      "cycle": 40,
+      "MemAvailable": 907948,
+      "Slab": 14652,
+      "SUnreclaim": 6640,
+      "SReclaimable": 8012,
+      "CmaFree": 2376
+    },
+    {
+      "cycle": 50,
+      "MemAvailable": 907404,
+      "Slab": 14628,
+      "SUnreclaim": 6612,
+      "SReclaimable": 8016,
+      "CmaFree": 2372
+    },
+    {
+      "cycle": 60,
+      "MemAvailable": 907352,
+      "Slab": 14636,
+      "SUnreclaim": 6612,
+      "SReclaimable": 8024,
+      "CmaFree": 2368
+    },
+    {
+      "cycle": 70,
+      "MemAvailable": 908136,
+      "Slab": 14632,
+      "SUnreclaim": 6608,
+      "SReclaimable": 8024,
+      "CmaFree": 2372
+    },
+    {
+      "cycle": 80,
+      "MemAvailable": 906880,
+      "Slab": 14648,
+      "SUnreclaim": 6616,
+      "SReclaimable": 8032,
+      "CmaFree": 2372
+    },
+    {
+      "cycle": 90,
+      "MemAvailable": 906548,
+      "Slab": 14688,
+      "SUnreclaim": 6644,
+      "SReclaimable": 8044,
+      "CmaFree": 2372
+    },
+    {
+      "cycle": 100,
+      "MemAvailable": 906756,
+      "Slab": 14656,
+      "SUnreclaim": 6612,
+      "SReclaimable": 8044,
+      "CmaFree": 2316
+    }
+  ],
+  "elapsed_s": 189.4984503680007
+}

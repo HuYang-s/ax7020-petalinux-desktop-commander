@@ -10,6 +10,7 @@
     #dma-cells = <1>;
     #address-cells = <1>;
     #size-cells = <1>;
+    ranges;
     xlnx,addrwidth = <32>;
     xlnx,sg-length-width = <23>;
     dma-ranges = <0x00000000 0x00000000 0x40000000>;

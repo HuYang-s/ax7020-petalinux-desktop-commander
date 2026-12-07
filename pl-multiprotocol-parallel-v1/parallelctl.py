@@ -155,7 +155,12 @@ def boot_init(p,profile):
  # A boot loader must never replace an unexpected already-running design.
  # Service enablement is the operator's bench-only opt-in.
  p.base.verify(profile)
- if any(q!=p.base.OVERLAY for q in p.base.REGIONS.iterdir()):raise RuntimeError("unexpected overlay; boot loader refused")
+ allowed={p.base.OVERLAY}
+ if profile==CAPTURE_PROFILE:
+  import dma4ctl as dma
+  allowed.add(dma.OVERLAY)
+ if any(q not in allowed for q in p.base.REGIONS.iterdir()):raise RuntimeError("unexpected overlay; boot loader refused")
+ if not p.base.OVERLAY.exists() and list(p.base.REGIONS.iterdir()):raise RuntimeError("DMA overlay without main overlay")
  if p.base.OVERLAY.exists():
   active=p.base.active_profile()
   if active!=profile:raise RuntimeError("different active profile; refusing boot-time replacement")
@@ -166,6 +171,12 @@ def boot_init(p,profile):
   if profile in (PROFILE,CAPTURE_PROFILE) and l.req(14,6):raise RuntimeError("unexpected active engines")
   if profile=="multi_dma" and l.req(14,1)&(1<<23):raise RuntimeError("unexpected active bus")
   l.clear()
+ if profile==CAPTURE_PROFILE:
+  if dma.OVERLAY.exists():
+   if (dma.OVERLAY/"status").read_text().strip()!="applied" or not dma.MODULE.exists():raise RuntimeError("incomplete DMA attach")
+   if (dma.client()/"report").read_text().startswith("POISONED"):raise RuntimeError("DMA poisoned")
+  else:dma.attach(p)
+  print("PL_BOOT_DMA_READY",flush=True)
  print("PL_BOOT_SAFE_READY="+profile,flush=True)
 
 def main():
@@ -176,7 +187,23 @@ def main():
  a.add_argument("--confirm-isolated",action="store_true");a.add_argument("--plan");a.add_argument("--capture-samples",type=int,default=0);a.add_argument("--capture-interval",type=int,default=10)
  args=a.parse_args();p=backend()
  if args.command=="inventory":
-  d=m.inventory();d.update({"profile":PROFILE,"serial_engines":4,"parallel_batch":"dry-run default; per-device drive + explicit wiring confirmation required","capture":"MUT4 hardware timestamped bounded capture"});print(json.dumps(d,indent=2));return
+  with p.base.lock():
+   d=m.inventory()
+   active=p.base.active_profile() if p.base.OVERLAY.exists() else None
+   pl=[x for x in d["dma_channels"] if "40400000.dma" in x["device"]]
+   d.update({"profile":active,"serial_engines":4 if active in (PROFILE,CAPTURE_PROFILE) else 1 if active=="multi_dma" else 0,"parallel_batch":"dry-run default; verified wiring required","capture":"hardware timestamped bounded capture" if active==CAPTURE_PROFILE else "not available","pl_dma_channels":pl})
+   d["capabilities"]["dma"]="PL DMA registered" if pl else "PL DMA not attached"
+   d["capabilities"]["i2c"]="tagged ACK/STOP recovery; external electrical validation pending" if active in (PROFILE,CAPTURE_PROFILE) else d["capabilities"]["i2c"]
+   if active:
+    with p.base.mapped("ax7020-pl-status") as st:d["hardware_id"]=hex(p.base.rd(st,0))
+   if active==CAPTURE_PROFILE:
+    import dma4ctl as dma
+    d["pl_dma_ready"]=dma.OVERLAY.exists() and dma.MODULE.exists() and len(pl)==2
+   else:d["pl_dma_ready"]=None
+   report=ROOT/"reports"/str(active)/"summary.json"
+   if report.is_file():d["implementation_report"]=json.loads(report.read_text())
+   print(json.dumps(d,indent=2))
+  return
  if args.command=="xadc":print(json.dumps(m.xadc(),indent=2));return
  with p.base.lock():
   reg=m.Registry(ROOT/"device-registry.json")
