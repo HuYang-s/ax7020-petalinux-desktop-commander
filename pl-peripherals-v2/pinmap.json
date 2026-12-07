@@ -1,0 +1,483 @@
+{
+  "schema": 2,
+  "board": "AX7020",
+  "source": "ALINX AX7020_2023.1 user manual 7.4/7.5",
+  "channels": [
+    {
+      "channel": 0,
+      "header": "J10",
+      "pin": 3,
+      "fpga": "W19",
+      "bank": 34
+    },
+    {
+      "channel": 1,
+      "header": "J10",
+      "pin": 4,
+      "fpga": "W18",
+      "bank": 34
+    },
+    {
+      "channel": 2,
+      "header": "J10",
+      "pin": 5,
+      "fpga": "R14",
+      "bank": 34
+    },
+    {
+      "channel": 3,
+      "header": "J10",
+      "pin": 6,
+      "fpga": "P14",
+      "bank": 34
+    },
+    {
+      "channel": 4,
+      "header": "J10",
+      "pin": 7,
+      "fpga": "Y17",
+      "bank": 34
+    },
+    {
+      "channel": 5,
+      "header": "J10",
+      "pin": 8,
+      "fpga": "Y16",
+      "bank": 34
+    },
+    {
+      "channel": 6,
+      "header": "J10",
+      "pin": 9,
+      "fpga": "W15",
+      "bank": 34
+    },
+    {
+      "channel": 7,
+      "header": "J10",
+      "pin": 10,
+      "fpga": "V15",
+      "bank": 34
+    },
+    {
+      "channel": 8,
+      "header": "J10",
+      "pin": 11,
+      "fpga": "Y14",
+      "bank": 34
+    },
+    {
+      "channel": 9,
+      "header": "J10",
+      "pin": 12,
+      "fpga": "W14",
+      "bank": 34
+    },
+    {
+      "channel": 10,
+      "header": "J10",
+      "pin": 13,
+      "fpga": "P18",
+      "bank": 34
+    },
+    {
+      "channel": 11,
+      "header": "J10",
+      "pin": 14,
+      "fpga": "N17",
+      "bank": 34
+    },
+    {
+      "channel": 12,
+      "header": "J10",
+      "pin": 15,
+      "fpga": "U15",
+      "bank": 34
+    },
+    {
+      "channel": 13,
+      "header": "J10",
+      "pin": 16,
+      "fpga": "U14",
+      "bank": 34
+    },
+    {
+      "channel": 14,
+      "header": "J10",
+      "pin": 17,
+      "fpga": "P16",
+      "bank": 34
+    },
+    {
+      "channel": 15,
+      "header": "J10",
+      "pin": 18,
+      "fpga": "P15",
+      "bank": 34
+    },
+    {
+      "channel": 16,
+      "header": "J10",
+      "pin": 19,
+      "fpga": "U17",
+      "bank": 34
+    },
+    {
+      "channel": 17,
+      "header": "J10",
+      "pin": 20,
+      "fpga": "T16",
+      "bank": 34
+    },
+    {
+      "channel": 18,
+      "header": "J10",
+      "pin": 21,
+      "fpga": "V18",
+      "bank": 34
+    },
+    {
+      "channel": 19,
+      "header": "J10",
+      "pin": 22,
+      "fpga": "V17",
+      "bank": 34
+    },
+    {
+      "channel": 20,
+      "header": "J10",
+      "pin": 23,
+      "fpga": "T15",
+      "bank": 34
+    },
+    {
+      "channel": 21,
+      "header": "J10",
+      "pin": 24,
+      "fpga": "T14",
+      "bank": 34
+    },
+    {
+      "channel": 22,
+      "header": "J10",
+      "pin": 25,
+      "fpga": "V13",
+      "bank": 34
+    },
+    {
+      "channel": 23,
+      "header": "J10",
+      "pin": 26,
+      "fpga": "U13",
+      "bank": 34
+    },
+    {
+      "channel": 24,
+      "header": "J10",
+      "pin": 27,
+      "fpga": "W13",
+      "bank": 34
+    },
+    {
+      "channel": 25,
+      "header": "J10",
+      "pin": 28,
+      "fpga": "V12",
+      "bank": 34
+    },
+    {
+      "channel": 26,
+      "header": "J10",
+      "pin": 29,
+      "fpga": "U12",
+      "bank": 34
+    },
+    {
+      "channel": 27,
+      "header": "J10",
+      "pin": 30,
+      "fpga": "T12",
+      "bank": 34
+    },
+    {
+      "channel": 28,
+      "header": "J10",
+      "pin": 31,
+      "fpga": "T10",
+      "bank": 34
+    },
+    {
+      "channel": 29,
+      "header": "J10",
+      "pin": 32,
+      "fpga": "T11",
+      "bank": 34
+    },
+    {
+      "channel": 30,
+      "header": "J10",
+      "pin": 33,
+      "fpga": "A20",
+      "bank": 35
+    },
+    {
+      "channel": 31,
+      "header": "J10",
+      "pin": 34,
+      "fpga": "B19",
+      "bank": 35
+    },
+    {
+      "channel": 32,
+      "header": "J10",
+      "pin": 35,
+      "fpga": "B20",
+      "bank": 35
+    },
+    {
+      "channel": 33,
+      "header": "J10",
+      "pin": 36,
+      "fpga": "C20",
+      "bank": 35
+    },
+    {
+      "channel": 34,
+      "header": "J11",
+      "pin": 3,
+      "fpga": "F17",
+      "bank": 35
+    },
+    {
+      "channel": 35,
+      "header": "J11",
+      "pin": 4,
+      "fpga": "F16",
+      "bank": 35
+    },
+    {
+      "channel": 36,
+      "header": "J11",
+      "pin": 5,
+      "fpga": "F20",
+      "bank": 35
+    },
+    {
+      "channel": 37,
+      "header": "J11",
+      "pin": 6,
+      "fpga": "F19",
+      "bank": 35
+    },
+    {
+      "channel": 38,
+      "header": "J11",
+      "pin": 7,
+      "fpga": "G20",
+      "bank": 35
+    },
+    {
+      "channel": 39,
+      "header": "J11",
+      "pin": 8,
+      "fpga": "G19",
+      "bank": 35
+    },
+    {
+      "channel": 40,
+      "header": "J11",
+      "pin": 9,
+      "fpga": "H18",
+      "bank": 35
+    },
+    {
+      "channel": 41,
+      "header": "J11",
+      "pin": 10,
+      "fpga": "J18",
+      "bank": 35
+    },
+    {
+      "channel": 42,
+      "header": "J11",
+      "pin": 11,
+      "fpga": "L20",
+      "bank": 35
+    },
+    {
+      "channel": 43,
+      "header": "J11",
+      "pin": 12,
+      "fpga": "L19",
+      "bank": 35
+    },
+    {
+      "channel": 44,
+      "header": "J11",
+      "pin": 13,
+      "fpga": "M20",
+      "bank": 35
+    },
+    {
+      "channel": 45,
+      "header": "J11",
+      "pin": 14,
+      "fpga": "M19",
+      "bank": 35
+    },
+    {
+      "channel": 46,
+      "header": "J11",
+      "pin": 15,
+      "fpga": "K18",
+      "bank": 35
+    },
+    {
+      "channel": 47,
+      "header": "J11",
+      "pin": 16,
+      "fpga": "K17",
+      "bank": 35
+    },
+    {
+      "channel": 48,
+      "header": "J11",
+      "pin": 17,
+      "fpga": "J19",
+      "bank": 35
+    },
+    {
+      "channel": 49,
+      "header": "J11",
+      "pin": 18,
+      "fpga": "K19",
+      "bank": 35
+    },
+    {
+      "channel": 50,
+      "header": "J11",
+      "pin": 19,
+      "fpga": "H20",
+      "bank": 35
+    },
+    {
+      "channel": 51,
+      "header": "J11",
+      "pin": 20,
+      "fpga": "J20",
+      "bank": 35
+    },
+    {
+      "channel": 52,
+      "header": "J11",
+      "pin": 21,
+      "fpga": "L17",
+      "bank": 35
+    },
+    {
+      "channel": 53,
+      "header": "J11",
+      "pin": 22,
+      "fpga": "L16",
+      "bank": 35
+    },
+    {
+      "channel": 54,
+      "header": "J11",
+      "pin": 23,
+      "fpga": "M18",
+      "bank": 35
+    },
+    {
+      "channel": 55,
+      "header": "J11",
+      "pin": 24,
+      "fpga": "M17",
+      "bank": 35
+    },
+    {
+      "channel": 56,
+      "header": "J11",
+      "pin": 25,
+      "fpga": "D20",
+      "bank": 35
+    },
+    {
+      "channel": 57,
+      "header": "J11",
+      "pin": 26,
+      "fpga": "D19",
+      "bank": 35
+    },
+    {
+      "channel": 58,
+      "header": "J11",
+      "pin": 27,
+      "fpga": "E19",
+      "bank": 35
+    },
+    {
+      "channel": 59,
+      "header": "J11",
+      "pin": 28,
+      "fpga": "E18",
+      "bank": 35
+    },
+    {
+      "channel": 60,
+      "header": "J11",
+      "pin": 29,
+      "fpga": "G18",
+      "bank": 35
+    },
+    {
+      "channel": 61,
+      "header": "J11",
+      "pin": 30,
+      "fpga": "G17",
+      "bank": 35
+    },
+    {
+      "channel": 62,
+      "header": "J11",
+      "pin": 31,
+      "fpga": "H17",
+      "bank": 35
+    },
+    {
+      "channel": 63,
+      "header": "J11",
+      "pin": 32,
+      "fpga": "H16",
+      "bank": 35
+    },
+    {
+      "channel": 64,
+      "header": "J11",
+      "pin": 33,
+      "fpga": "G15",
+      "bank": 35
+    },
+    {
+      "channel": 65,
+      "header": "J11",
+      "pin": 34,
+      "fpga": "H15",
+      "bank": 35
+    },
+    {
+      "channel": 66,
+      "header": "J11",
+      "pin": 35,
+      "fpga": "J14",
+      "bank": 35
+    },
+    {
+      "channel": 67,
+      "header": "J11",
+      "pin": 36,
+      "fpga": "K14",
+      "bank": 35
+    }
+  ]
+}
