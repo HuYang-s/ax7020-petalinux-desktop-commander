@@ -1,0 +1,24 @@
+{
+  "schema": 1,
+  "channels": [
+    {
+      "channel": 0,
+      "mode": "digital",
+      "duration_ms": 1000
+    },
+    {
+      "channel": 1,
+      "mode": "pwm",
+      "duration_ms": 1000,
+      "period_us": 1000,
+      "high_us": 250
+    },
+    {
+      "channel": 2,
+      "mode": "pwm",
+      "duration_ms": 1200,
+      "period_us": 20000,
+      "high_us": 1500
+    }
+  ]
+}
