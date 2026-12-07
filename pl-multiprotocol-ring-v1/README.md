@@ -1,3 +1,7 @@
+# MUT5 R2 and MUT6 candidate
+
+MUT5 R2 qualification: see ../docs/MUT5-R2-ACCEPTANCE.md. R2 RTL and original build source are based on commit f5fe319; revised IRQ recovery driver in revisions/mut5-r2/driver. ringctl.py is R2 CLI. Current working RTL and driver are the MUT6 candidate; build with rebuild-live.tcl, optimize-live.tcl if needed, and package.py only after build-live.log records a successful timing-gated build. ringlivectl.py is MUT6 CLI. Do not mix the firmware/driver ABIs.
+
 # MUT5 candidate: hardware scatter-gather ring and local output guard
 
 Status: RTL regressions and target kernel module compilation passed; deployment and routed timing must be separately verified. MUT4 remains the recovery baseline until full MUT5 acceptance. All output arming is disabled in this candidate CLI.

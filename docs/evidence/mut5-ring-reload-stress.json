@@ -1,0 +1,46 @@
+{
+  "profile": "multi_ring",
+  "cycles": 20,
+  "per_cycle_periods": 16,
+  "rate_hz": 1000000,
+  "bytes_total": 83886080,
+  "new_overlay_warnings": 0,
+  "memory_kib": [
+    {
+      "cycle": 0,
+      "MemAvailable": 907992,
+      "Slab": 15196,
+      "SUnreclaim": 6320,
+      "CmaFree": 2316
+    },
+    {
+      "cycle": 5,
+      "MemAvailable": 905380,
+      "Slab": 15340,
+      "SUnreclaim": 6408,
+      "CmaFree": 3896
+    },
+    {
+      "cycle": 10,
+      "MemAvailable": 905312,
+      "Slab": 15396,
+      "SUnreclaim": 6464,
+      "CmaFree": 3840
+    },
+    {
+      "cycle": 15,
+      "MemAvailable": 905352,
+      "Slab": 15452,
+      "SUnreclaim": 6516,
+      "CmaFree": 3884
+    },
+    {
+      "cycle": 20,
+      "MemAvailable": 905360,
+      "Slab": 15476,
+      "SUnreclaim": 6536,
+      "CmaFree": 3884
+    }
+  ],
+  "elapsed_s": 27.447312388001592
+}

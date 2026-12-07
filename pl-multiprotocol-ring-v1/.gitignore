@@ -30,3 +30,6 @@ __pycache__/
 /build-initial-failed.log
 /multictl.py
 /protocols.py
+
+/build_live/
+/r2-qualified-local/

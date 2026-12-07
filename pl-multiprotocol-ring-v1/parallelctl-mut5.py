@@ -177,7 +177,8 @@ def boot_init(p,profile):
  if profile in (CAPTURE_PROFILE,RING_PROFILE):
   if dma.OVERLAY.exists():
    if (dma.OVERLAY/"status").read_text().strip()!="applied" or not dma.MODULE.exists():raise RuntimeError("incomplete DMA attach")
-   if (dma.client()/"report").read_text().startswith("POISONED"):raise RuntimeError("DMA poisoned")
+   report=(dma.client()/"report").read_text().strip()
+   if report.startswith(("POISONED","RING_RUNNING","RING_PERIOD")):raise RuntimeError("DMA not quiescent")
   else:dma.attach(p)
   if profile==RING_PROFILE:
    (dma.client()/"guard_disarm").write_text("1\n")

@@ -1,0 +1,18 @@
+[Unit]
+Description=AX7020 safe FPGA bench autoload
+Requires=ax7020-storage.service sys-kernel-config.mount
+After=ax7020-storage.service sys-kernel-config.mount
+ConditionPathExists=/home/root/pl-control/.autoload-enabled
+
+[Service]
+Type=oneshot
+User=root
+Group=root
+WorkingDirectory=/home/root/pl-control
+ExecStart=/usr/bin/python3 /home/root/pl-control/parallelctl.py boot-init --profile multi_ring
+RemainAfterExit=yes
+TimeoutStartSec=60
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

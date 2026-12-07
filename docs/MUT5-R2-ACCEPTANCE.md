@@ -1,0 +1,16 @@
+# MUT5 R2 bench qualification and MUT6 follow-on — 2026-12-07
+
+## Qualified MUT5 R2 (hardware 0x4d555435)
+SG enabled; optional status/control stream disabled. Routed WNS +0.113 ns, WHS +0.029 ns; 67 bidirectional pads plus CH66 dedicated input; LUT 19244, FF 15151, BRAM 3, DSP 0. Firmware SHA256 5c1a2bff26de348c705449c82468aa2989e41bfc13c3c1a5089da14ca5cc1ff9. Source baseline f5fe319; recovery route script resume-route.tcl. The patched R2 driver source is retained separately in revisions/mut5-r2/driver. Module SHA256 2863a8f1af32f440b1606588393d6131b09e3c14ac5024dbe146a537e38d3441.
+
+Actual board:
+- R2 SG loopback 393.252 MB/s (1 MiB), finite capture at 1 MHz, cyclic 100 kHz 32 periods/8 MiB/2 wraps/32 callbacks, 1 MHz 64 periods/16 MiB/4 wraps, 2 MHz 128 periods/32 MiB/8 wraps. At 5 MHz consumer overrun detected and terminated (errno 75); not PASS.
+- User-space 100 kHz 32 periods, 524288 frames, 8 MiB, SHA256 0a8668322717dbf8ed1d63cbc4f47c7782d43f5a0854e22ddb32ded17deae450; file /home/root/pl-control/captures/ring-1796654334043085548.bin.
+- Extended 2 MHz 512 periods, 32 wraps, 8,388,608 frames, 134,217,728 bytes, 4.199743360 s, callbacks 512, errors 0. Ring is continuous within a session, not indefinite: original R2 9s software / 10s RTL limit.
+- 10,000 AXI requests, four parallel serial engines, logical GPIO/PWM regression PASS. 68 logical channels includes input-only CH66; physical drive=0. No external electrical acceptance.
+- Abandoned session expires and terminates. Immediate loopback after expiration initially timed out: TX CR 0x00010003 with IRQ enable cleared by shared reset. Added narrowly scoped IRQ restoration before descriptor submission while both exclusively owned channels idle/halted. Another initial loopback timeout remained despite both IRQ masks enabled; retry passed. Thus direct reuse is NOT accepted. Verified normal detach/attach after ring stop then loopback 5/5, plus abandoned-session recovery, then 20 additional cyclic 16-period 1 MHz + detach/attach + 4 KiB loopback cycles. 80 MiB, 0 new overlay warnings; SUnreclaim 6320 -> 6536 KiB. No claim of leak-free operation.
+- Installed unified R2 profile inventory, reserved input 66, physical output arming blocked. Systemd no-overlay autoload multi_ring and DMA attach PASS; 1 MiB 392.815 MB/s. Actual power cycle not performed. Worker PID476 NRestarts0; guard raw 0x0, all output/permit/running masks zero.
+- Routed reports copied to /home/root/pl-control/reports/multi_ring and SHA256 matched. Power estimate for this R2 not generated; do not apply previous profile estimate.
+
+## MUT6 candidate
+New hardware ID 0x4d555436; 2s PL progress heartbeat, 1.5s software consumer idle deadline, modulo 27-bit frame count and 32-bit timestamp handling, cached validation buffer. RTL ring continued beyond former test limit and stopped on lost heartbeat; finite-capture and bus/GPIO regression passed. Exact target kernel module rebuilt in separate directory, SHA256 0300e90bd52966d2f8ae7ea7ae5b07880bd53d044b468d1c1fd25a9c3d1895d8. Full build after unsupported module-refresh command failed. First routed WNS -0.046 ns, not deployed. Post-route optimization is a separate attempt; record final timing and board data separately before approval. External hardwired power cutoff, external protocol and analog tests remain uncommissioned. Do not arm outputs.
