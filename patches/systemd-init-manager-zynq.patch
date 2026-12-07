@@ -1,0 +1,11 @@
+--- /workspace/project/ax7020-v61/components/yocto/layers/meta-petalinux/conf/distro/include/petalinux-features.conf.ax7020-original	2026-12-06 13:48:50.128728271 +0000
++++ /workspace/project/ax7020-v61/components/yocto/layers/meta-petalinux/conf/distro/include/petalinux-features.conf	2026-12-07 08:02:52.908403744 +0000
+@@ -53,7 +53,7 @@
+ 
+ INIT_MANAGER_DEFAULT = "systemd"
+ INIT_MANAGER_DEFAULT:microblaze = "sysvinit"
+-INIT_MANAGER_DEFAULT:zynq = "sysvinit"
++INIT_MANAGER_DEFAULT:zynq = "systemd"
+ 
+ INIT_MANAGER ?= "${INIT_MANAGER_DEFAULT}"
+ 

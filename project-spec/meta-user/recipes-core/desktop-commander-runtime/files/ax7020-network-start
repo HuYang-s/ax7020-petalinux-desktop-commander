@@ -1,0 +1,25 @@
+#!/bin/sh
+set -eu
+ip link set eth0 up
+ip addr replace 192.168.77.2/24 dev eth0
+ip route replace default via 192.168.77.1 dev eth0
+printf 'nameserver 192.168.8.1\nnameserver 1.1.1.1\n' > /etc/resolv.conf
+echo 192.168.77.2 > /run/qwen/bind-ip
+
+for i in 1 2 3 4 5 6 7 8 9 10; do
+    if [ -r /sys/class/net/eth0/carrier ] && [ "$(cat /sys/class/net/eth0/carrier)" = 1 ]; then
+        break
+    fi
+    sleep 2
+done
+
+if [ -x /usr/bin/python3 ] && [ -f /mnt/qwen/dcm-worker/ntp-sync.py ]; then
+    for i in 1 2 3 4 5; do
+        /usr/bin/python3 /mnt/qwen/dcm-worker/ntp-sync.py && break
+        sleep 3
+    done
+fi
+
+echo AX7020_NETWORK_READY
+ip -brief addr show dev eth0
+ip route

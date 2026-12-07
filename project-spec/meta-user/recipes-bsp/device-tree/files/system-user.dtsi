@@ -1,0 +1,34 @@
+/include/ "system-conf.dtsi"
+
+/ {
+    model = "ALINX AX7020 PetaLinux Desktop Commander";
+    compatible = "alinx,ax7020", "xlnx,zynq-7000";
+
+    aliases {
+        serial0 = &uart1;
+        mmc0 = &sdhci0;
+    };
+
+    chosen {
+        stdout-path = "serial0:115200n8";
+    };
+};
+
+&clkc {
+    ps-clk-frequency = <33333333>;
+};
+
+&uart1 {
+    status = "okay";
+};
+
+&sdhci0 {
+    status = "okay";
+    bus-width = <4>;
+    disable-wp;
+};
+
+&usb0 {
+    status = "okay";
+    dr_mode = "host";
+};

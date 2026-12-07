@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+NODE=/opt/dcm-worker/runtime/bin/node
+LAUNCHER=/opt/dcm-worker-038/deploy/linux/linux-tunnel.mjs
+KEYDIR=/var/lib/desktop-commander/.config/com.desktopcommandermcp.tunnel
+TUNNEL_ID=${TUNNEL_ID:-}
+
+if [ -z "$TUNNEL_ID" ]; then
+    set -- "$KEYDIR"/tunnel_*.key
+    [ -f "$1" ] || { echo "No persisted Tunnel API key"; exit 1; }
+    [ ! -f "${2:-}" ] || { echo "Multiple Tunnel API keys found; select one explicitly"; exit 1; }
+    TUNNEL_ID=$(basename "$1" .key)
+fi
+
+export LD_LIBRARY_PATH=/opt/dcm-worker/runtime/lib
+export SSL_CERT_FILE=/opt/dcm-worker/runtime/certs/ca-certificates.crt
+exec "$NODE" "$LAUNCHER" start "$TUNNEL_ID"

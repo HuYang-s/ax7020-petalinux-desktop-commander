@@ -1,0 +1,15 @@
+[Unit]
+Description=AX7020 V61 SD and Desktop Commander runtime storage
+After=local-fs.target
+Before=ax7020-network.service desktop-commander.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/ax7020-storage-setup
+ExecStop=/usr/libexec/ax7020-storage-cleanup
+RemainAfterExit=yes
+TimeoutStartSec=60
+TimeoutStopSec=30
+
+[Install]
+WantedBy=multi-user.target

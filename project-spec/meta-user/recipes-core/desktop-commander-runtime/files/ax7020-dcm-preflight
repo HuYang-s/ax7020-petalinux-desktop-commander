@@ -1,0 +1,46 @@
+#!/bin/sh
+set -eu
+NODE=/opt/dcm-worker/runtime/bin/node
+LAUNCHER=/opt/dcm-worker-038/deploy/linux/linux-tunnel.mjs
+KEYDIR=/var/lib/desktop-commander/.config/com.desktopcommandermcp.tunnel
+TUNNEL_ID=${TUNNEL_ID:-}
+
+[ -d "$KEYDIR" ] && [ ! -L "$KEYDIR" ] || {
+    echo "Tunnel key directory missing or unsafe"; exit 1;
+}
+DIR_OWNER=$(stat -c '%u' "$KEYDIR")
+DIR_MODE=$(stat -c '%a' "$KEYDIR")
+[ "$DIR_OWNER" = "$(id -u)" ] && [ "$DIR_MODE" = 700 ] || {
+    echo "Tunnel key directory must be service-owned mode 0700"; exit 1;
+}
+
+if [ -z "$TUNNEL_ID" ]; then
+    set -- "$KEYDIR"/tunnel_*.key
+    [ -f "$1" ] || { echo "No persisted Tunnel API key"; exit 1; }
+    [ ! -f "${2:-}" ] || { echo "Multiple Tunnel API keys found; select one explicitly"; exit 1; }
+    TUNNEL_ID=$(basename "$1" .key)
+fi
+
+printf '%s\n' "$TUNNEL_ID" | grep -Eq '^tunnel_[A-Za-z0-9]{32}$' || {
+    echo "Invalid TUNNEL_ID format"; exit 1;
+}
+[ -x "$NODE" ] || { echo "Node runtime missing"; exit 1; }
+[ -f /opt/dcm-worker-038/BUILD-INFO.txt ] || { echo "Worker image missing"; exit 1; }
+grep -qx 'version=0.3.8' /opt/dcm-worker-038/BUILD-INFO.txt || {
+    echo "Worker version is not 0.3.8"; exit 1;
+}
+
+KEY="$KEYDIR/$TUNNEL_ID.key"
+[ -f "$KEY" ] && [ ! -L "$KEY" ] || { echo "Persisted Tunnel API key missing"; exit 1; }
+OWNER=$(stat -c '%u' "$KEY")
+MODE=$(stat -c '%a' "$KEY")
+LINKS=$(stat -c '%h' "$KEY")
+SIZE=$(stat -c '%s' "$KEY")
+[ "$OWNER" = "$(id -u)" ] && [ "$LINKS" = 1 ] && [ "$SIZE" -le 1281 ] || {
+    echo "Tunnel credential ownership/link/size check failed"; exit 1;
+}
+case "$MODE" in 400|600) ;; *) echo "Tunnel credential must be owner-only"; exit 1 ;; esac
+
+export LD_LIBRARY_PATH=/opt/dcm-worker/runtime/lib
+export SSL_CERT_FILE=/opt/dcm-worker/runtime/certs/ca-certificates.crt
+"$NODE" "$LAUNCHER" validate "$TUNNEL_ID"

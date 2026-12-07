@@ -1,0 +1,14 @@
+[Unit]
+Description=AX7020 V61 Ethernet and NTP bootstrap
+Requires=ax7020-storage.service
+After=ax7020-storage.service network-pre.target
+Before=network.target desktop-commander.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/ax7020-network-start
+RemainAfterExit=yes
+TimeoutStartSec=60
+
+[Install]
+WantedBy=multi-user.target

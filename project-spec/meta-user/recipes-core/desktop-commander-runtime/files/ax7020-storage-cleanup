@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+mountpoint -q /var/lib/desktop-commander && umount /var/lib/desktop-commander || true
+mountpoint -q /opt/dcm-worker-038 && umount /opt/dcm-worker-038 || true
+mountpoint -q /opt/dcm-worker && umount /opt/dcm-worker || true
+mountpoint -q /mnt/qwen && umount /mnt/qwen || true

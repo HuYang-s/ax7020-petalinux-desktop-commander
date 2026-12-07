@@ -1,0 +1,65 @@
+#!/bin/sh
+set -eu
+SD=/dev/mmcblk0p1
+DATA=/mnt/qwen
+BASE=$DATA/dcm-worker/runtime
+STATE=/var/lib/desktop-commander
+TUNNEL_KEYDIR=$STATE/.config/com.desktopcommandermcp.tunnel
+
+mkdir -p "$DATA" /run/qwen /opt/dcm-worker /opt/dcm-worker-038 "$STATE"
+
+# Ensure the loop block driver is available for the ext4 Worker data images.
+modprobe loop 2>/dev/null || true
+chmod 700 /run/qwen
+
+for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+    [ -b "$SD" ] && break
+    sleep 1
+done
+
+if [ -b "$SD" ]; then
+    if ! mountpoint -q "$DATA"; then
+        if ! mount -t vfat -o rw,uid=0,gid=0,umask=077 "$SD" "$DATA"; then
+            echo AX7020_SD_MOUNT_FAILED
+            echo /run/qwen > /run/qwen/config-dir
+            exit 0
+        fi
+    fi
+else
+    echo AX7020_SD_DEVICE_MISSING
+fi
+
+if [ -f "$DATA/qwen/v61-media" ]; then
+    echo "$DATA/qwen" > /run/qwen/config-dir
+    echo V61_PERSISTENT_MEDIA_READY
+else
+    echo /run/qwen > /run/qwen/config-dir
+    echo V61_VOLATILE_MODE
+fi
+
+if [ -f "$BASE/worker.ext4" ] && ! mountpoint -q /opt/dcm-worker; then
+    mount -t ext4 -o loop,ro "$BASE/worker.ext4" /opt/dcm-worker || echo AX7020_NODE_RUNTIME_MOUNT_FAILED
+fi
+
+if [ -f "$BASE/worker-038.ext4" ] && ! mountpoint -q /opt/dcm-worker-038; then
+    mount -t ext4 -o loop,ro "$BASE/worker-038.ext4" /opt/dcm-worker-038 || echo AX7020_WORKER_038_MOUNT_FAILED
+fi
+
+if [ -f "$BASE/dcm-state.ext4" ] && ! mountpoint -q "$STATE"; then
+    mount -t ext4 -o loop,rw "$BASE/dcm-state.ext4" "$STATE" || echo AX7020_DCM_STATE_MOUNT_FAILED
+fi
+
+if mountpoint -q "$STATE"; then
+    chown -R root:root "$STATE"
+    chmod 700 "$STATE"
+    mkdir -p "$STATE/.config" "$TUNNEL_KEYDIR"
+    chown root:root "$STATE/.config" "$TUNNEL_KEYDIR"
+    chmod 700 "$STATE/.config" "$TUNNEL_KEYDIR"
+    find "$TUNNEL_KEYDIR" -maxdepth 1 -type f -name 'tunnel_*.key' -exec chmod 600 {} \;
+    echo AX7020_DCM_STATE_READY
+else
+    echo AX7020_DCM_STATE_IMAGE_MISSING
+fi
+
+[ -x /opt/dcm-worker/runtime/bin/node ] && echo AX7020_NODE_RUNTIME_READY || echo AX7020_NODE_RUNTIME_MISSING
+[ -f /opt/dcm-worker-038/BUILD-INFO.txt ] && grep -qx 'version=0.3.8' /opt/dcm-worker-038/BUILD-INFO.txt && echo AX7020_WORKER_038_READY || echo AX7020_WORKER_038_MISSING
