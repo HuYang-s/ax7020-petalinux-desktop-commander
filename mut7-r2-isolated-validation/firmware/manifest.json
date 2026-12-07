@@ -1,0 +1,8 @@
+{
+  "board": "AX7020",
+  "design": "multi_ring_direct_ordinary_r2",
+  "sha256": {
+    "mut7r2.bit.bin": "44a9d86d3f575827afeae311943c6c408e100bcf1fc1e60a81cd415860ea298f",
+    "axi_control.dts": "3a8362b8033b8a0dfe4de103358f074814dd700be00ea2390376073db718cf08"
+  }
+}

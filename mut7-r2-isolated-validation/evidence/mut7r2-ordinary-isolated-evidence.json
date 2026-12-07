@@ -1,0 +1,33 @@
+{
+  "profile": "multi_ring_direct_ordinary_r2",
+  "isolated_by_operator": true,
+  "results": {
+    "high": {
+      "channels": 62,
+      "frames_per_channel": 4000,
+      "min_high_frames": 4000,
+      "max_high_frames": 4000,
+      "sample_rate_hz": 100000,
+      "sha256": "fbd0b311495f441e14cdddc351c1837d556ba4ff698efac5d078a1ffed3f17fa"
+    },
+    "low": {
+      "channels": 62,
+      "frames_per_channel": 4000,
+      "min_high_frames": 0,
+      "max_high_frames": 0,
+      "sample_rate_hz": 100000,
+      "sha256": "27344d5a3c4e8ffb23ff38385aa0b308186094455c81d0d9f3f95ff62bd52aa6"
+    },
+    "pwm": {
+      "channels": 62,
+      "frames_per_channel": 4000,
+      "min_high_frames": 1000,
+      "max_high_frames": 1000,
+      "sample_rate_hz": 100000,
+      "sha256": "023a27a20fc4416ccd084524c6d54bad5de4e668fda38be9e44118d04c8208cd"
+    }
+  },
+  "W19_guard_low_blocked": true,
+  "external_voltage_measurement": false,
+  "restored": "multi_ring_live"
+}

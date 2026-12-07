@@ -1,0 +1,3 @@
+ORDINARY_DOMAIN_RTL_PASS eligible=        62 W19 and quarantined pads excluded
+DIRECT_GPIO_DOMAIN_RTL_PASS CH1 no external permit; CH0 guarded; timeout
+PER2_RTL_PASS requests=953 lanes=68 pwm=25/100
