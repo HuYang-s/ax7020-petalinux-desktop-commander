@@ -18,3 +18,13 @@ Actual MCP calls to AX7020-PetaLinux:
 - Current board: v2 loaded, command cleared; no external device connected, no automatic PL load at boot.
 
 The runtime configuration and bidirectional AXI communication are validated. External electrical measurements, mechanical actuation, independent hardware failsafe, extensive reconfiguration stress and boot-time PL auto-configuration remain separate gates. Board has the v1/v2 firmware packages and scripts, with no modifications to the SD boot files. Temporary transfer server was terminated.
+
+
+## Physical W19 electrical acceptance (user-observed multimeter)
+
+- External MOS module and clutch disconnected; unloaded multimeter connected to W19 and GND.
+- User reported initial voltage 0 V and confirmed actual 3.3 V indication during the six remotely commanded pulses.
+- Board-side six internal automatic-off results: 3.004, 3.005, 3.004, 3.006, 3.004, 3.005 s; command cleared at completion.
+- A subsequent real MCP check returned operating/applied, v2 hardware ID 0x41584932, 37/37 patterns passed, COMMAND_CLEARED, Worker PID 476, NRestarts=0, ActiveState=active.
+- End-to-end physical high-level output demonstrated. Post-pulse pin voltage and electrical timing waveform were not separately reported by the multimeter operator. Automatic off timing was measured by internal PL state polling, not an oscilloscope.
+- No external actuator was energized. Loaded electrical operation, actuator feedback, independent failsafe and power-cycle PL configuration remain pending.
