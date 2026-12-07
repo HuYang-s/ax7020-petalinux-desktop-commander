@@ -1,0 +1,45 @@
+{
+  "profile": "multi_ring_live",
+  "cycles": 20,
+  "bytes_total": 83886080,
+  "new_overlay_warnings": 0,
+  "memory_kib": [
+    {
+      "cycle": 0,
+      "MemAvailable": 901816,
+      "Slab": 17440,
+      "SUnreclaim": 6628,
+      "CmaFree": 2892
+    },
+    {
+      "cycle": 5,
+      "MemAvailable": 902348,
+      "Slab": 17512,
+      "SUnreclaim": 6684,
+      "CmaFree": 3884
+    },
+    {
+      "cycle": 10,
+      "MemAvailable": 902100,
+      "Slab": 17560,
+      "SUnreclaim": 6732,
+      "CmaFree": 3892
+    },
+    {
+      "cycle": 15,
+      "MemAvailable": 902060,
+      "Slab": 17580,
+      "SUnreclaim": 6752,
+      "CmaFree": 3856
+    },
+    {
+      "cycle": 20,
+      "MemAvailable": 901868,
+      "Slab": 17604,
+      "SUnreclaim": 6772,
+      "CmaFree": 3908
+    }
+  ],
+  "elapsed_s": 27.368602852999175,
+  "concurrent_ring": true
+}

@@ -100,7 +100,7 @@ module peripheral_core #(
    assign pin_output[g]=all_bus_enable[g]?all_bus_out[g]:logical_out[g];
    assign pin_enable[g]=guard_allow && g!=66 && (all_bus_enable[g]|drive[g]);
  end endgenerate
- assign id_o=32'h4d555435; // MUT2
+ assign id_o=32'h4d555436; // MUT2
  integer i;
  always @(posedge clk) begin
   if(!rstn)begin

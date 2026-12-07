@@ -28,7 +28,7 @@ module tb_parallel;
   send(12,e*32+4,1,0);
  end endtask
  initial begin
-  repeat(3)@(negedge clk);if(id_o!==32'h4d555435 || pin_enable!==0)$fatal(1,"reset");
+  repeat(3)@(negedge clk);if(id_o!==32'h4d555436 || pin_enable!==0)$fatal(1,"reset");
   rstn=1;
   // Duplicate pin allocations must not activate any engine.
   route4(0,0);route4(1,2);

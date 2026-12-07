@@ -27,8 +27,15 @@ module tb_ring;
  initial begin
   repeat(3)@(negedge clk);rstn=1;control_i=32'h800a0000;
   repeat(680)@(negedge clk);
+  control_i[0]=1;
+  repeat(1500)@(negedge clk);
+  control_i[0]=0;
+  repeat(1500)@(negedge clk);
   if(packets<8 || !status_o[31] || status_o[30:27]!=0)$fatal(1,"continuous ring %h %d",status_o,packets);
   $display("RING_RTL_PASS packets=%d words=%d continuous timestamps",packets,words);
+  repeat(2200)@(negedge clk);
+  if(status_o[31]||!status_o[27])$fatal(1,"ring heartbeat timeout %h",status_o);
+  $display("RING_HEARTBEAT_TIMEOUT_PASS");
   control_i=0;repeat(3)@(negedge clk);
   if(status_o!=0)$fatal(1,"clear");
   $finish;

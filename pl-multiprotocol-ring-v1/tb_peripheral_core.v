@@ -40,7 +40,7 @@ module tb_peripheral_core;
  end endtask
  initial begin
   repeat(3)@(negedge clk);
-  if(id_o!==32'h4d555435 || dut.drive!==0 || gpio!==0)$fatal(1,"reset");
+  if(id_o!==32'h4d555436 || dut.drive!==0 || gpio!==0)$fatal(1,"reset");
   rstn=1;
   send(1,68,1,1);send(1,127,1,1);send(5,5,1,1);send(5,4,16,1);
   send(11,0,1,3);send(6,0,0,1);

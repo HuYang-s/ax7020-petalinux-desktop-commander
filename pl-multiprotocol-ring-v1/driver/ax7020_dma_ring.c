@@ -16,6 +16,8 @@
 #include <linux/iopoll.h>
 #include <linux/workqueue.h>
 #include <linux/wait.h>
+#include <linux/vmalloc.h>
+#include <linux/sched/signal.h>
 #define MAX_BYTES (1024*1024)
 struct ctx {
  struct dma_chan *tx,*rx;
@@ -26,7 +28,9 @@ struct ctx {
  dma_addr_t txdma,rxdma;
  bool poisoned;
  void __iomem *cap_regs,*safety_regs,*dma_regs;
- void *ringbuf;
+ void *ringbuf,*ringcopy;
+ bool cap_is_ring,ring_beat;
+ unsigned long ring_deadline;
  dma_addr_t ringdma;
  dma_cookie_t ring_cookie;
  bool ring_active;
@@ -39,6 +43,21 @@ struct ctx {
  char report[256];
 };
 static bool dma_halted(struct ctx *c);
+/* AXI DMA resets both channels; the 6.1.5 vendor driver only reenables
+ * the reset channel's IRQ mask. Both DMAengine channels are exclusively
+ * owned by this client. Restore ONLY IRQ-enable bits while both are idle,
+ * before descriptor submission; never modify addresses, RS or reset. */
+static bool dma_irq_ready(struct ctx *c)
+{
+ u32 tx=readl(c->dma_regs),rx=readl(c->dma_regs+0x30);
+ u32 ts=readl(c->dma_regs+4),rs=readl(c->dma_regs+0x34);
+ if((tx|rx)&4 || !(ts&3) || !(rs&3) || ((ts|rs)&0x770))return false;
+ writel(tx|0x7000,c->dma_regs);
+ writel(rx|0x7000,c->dma_regs+0x30);
+ return (readl(c->dma_regs)&0x7000)==0x7000 &&
+        (readl(c->dma_regs+0x30)&0x7000)==0x7000;
+}
+
 static void done(void *arg){ complete(arg); }
 static ssize_t report_show(struct device *dev,struct device_attribute *attr,char *buf)
 {
@@ -65,6 +84,7 @@ static ssize_t selftest_store(struct device *dev,struct device_attribute *attr,c
  for(i=0;i<len;i++)((u8*)c->txbuf)[i]=(u8)((i*37)^(i>>8)^0x5a);
  memset(c->rxbuf,0,len);
  reinit_completion(&c->txdone);reinit_completion(&c->rxdone);
+ if(!dma_irq_ready(c)){ret=-EIO;goto stop;}
  rxd=dmaengine_prep_slave_single(c->rx,c->rxdma,len,DMA_DEV_TO_MEM,DMA_PREP_INTERRUPT|DMA_CTRL_ACK);
  if(!rxd){ret=-EIO;goto stop;}
  rxd->callback=done;rxd->callback_param=&c->rxdone;
@@ -117,11 +137,12 @@ static ssize_t capture_store(struct device *dev,struct device_attribute *attr,co
  len=frames*16;
  mutex_lock(&c->lock);
  if(c->poisoned || c->ring_active){ret=-EBUSY;goto out;}
- c->cap_bytes=0;
+ c->cap_bytes=0;c->cap_is_ring=false;
  writel(0,c->cap_regs);
  if(readl(c->cap_regs+8)!=0){ret=-EIO;goto out;}
  memset(c->rxbuf,0,len);
  reinit_completion(&c->rxdone);
+ if(!dma_irq_ready(c)){ret=-EIO;goto stop_rx;}
  rxd=dmaengine_prep_slave_single(c->rx,c->rxdma,len,DMA_DEV_TO_MEM,DMA_PREP_INTERRUPT|DMA_CTRL_ACK);
  if(!rxd){ret=-EIO;goto stop_rx;}
  rxd->callback=done;rxd->callback_param=&c->rxdone;
@@ -170,7 +191,7 @@ static ssize_t capture_data_read(struct file *file,struct kobject *kobj,struct b
  mutex_lock(&c->lock);
  if(!c->poisoned && off<c->cap_bytes){
   n=min_t(size_t,count,c->cap_bytes-(size_t)off);
-  memcpy(buf,(u8*)c->rxbuf+(size_t)off,n);
+  memcpy(buf,(u8*)(c->cap_is_ring?c->ringcopy:c->rxbuf)+(size_t)off,n);
  }
  mutex_unlock(&c->lock);
  return n;
@@ -183,7 +204,8 @@ static struct bin_attribute capture_data_attr={
 #define RING_PERIOD_FRAMES (RING_PERIOD_BYTES/16U)
 #define RING_PERIODS 16U
 #define RING_BYTES (RING_PERIOD_BYTES*RING_PERIODS)
-#define RING_LIMIT_MS 9000U
+#define RING_IDLE_MS 1500U
+#define RING_SENT_MASK 0x07ffffffU
 #define CAP_ERR_MASK 0x38000000U
 #define DMA_ERR_MASK 0x00000770U
 
@@ -196,8 +218,8 @@ static void ring_done(void *arg)
 
 /* Vendor terminate_all returns zero even if internal reset times out.
  * Verify actual halted/reset state, do not free memory on uncertainty.
- * The diagnostic DMA mapping is read-only in software; only DMAengine
- * controls the DMA registers.
+ * Only DMAengine controls descriptor addresses, run and reset.
+ * dma_irq_ready restores interrupt-enable bits before new submissions.
  */
 static bool dma_halted(struct ctx *c)
 {
@@ -229,7 +251,10 @@ static void ring_expire(struct work_struct *work)
  struct ctx *c=container_of(to_delayed_work(work),struct ctx,ring_expiry);
  mutex_lock(&c->lock);
  if(c->ring_active && !c->poisoned){
-  if(!ring_halt_locked(c))snprintf(c->report,sizeof(c->report),"RING_EXPIRED periods=%u terminated",c->ring_consumed);
+  if(time_before(jiffies,c->ring_deadline))
+   mod_delayed_work(system_wq,&c->ring_expiry,c->ring_deadline-jiffies);
+  else if(!ring_halt_locked(c))
+   snprintf(c->report,sizeof(c->report),"RING_EXPIRED periods=%u terminated",c->ring_consumed);
  }
  mutex_unlock(&c->lock);
 }
@@ -246,10 +271,11 @@ static int ring_begin_locked(struct ctx *c,unsigned int interval)
   snprintf(c->report,sizeof(c->report),"POISONED pre-ring reset; DMA halt not proven");
   return -EIO;
  }
+ if(!dma_irq_ready(c))return -EIO;
  /* Reset source before arming the first descriptor. */
  writel(0,c->cap_regs);readl(c->cap_regs);
  if(readl(c->cap_regs+8)!=0)return -EIO;
- c->cap_bytes=0;c->ring_interval=interval;c->ring_consumed=0;
+ c->cap_bytes=0;c->cap_is_ring=true;c->ring_interval=interval;c->ring_consumed=0;c->ring_beat=false;
  atomic_set(&c->ring_callbacks,0);
  c->ringbuf=dma_alloc_coherent(c->rxdev,RING_BYTES,&c->ringdma,GFP_KERNEL);
  if(!c->ringbuf)return -ENOMEM;
@@ -265,7 +291,8 @@ static int ring_begin_locked(struct ctx *c,unsigned int interval)
  if(!(readl(c->dma_regs+0x30)&0x10)){ret=-EIO;goto fail;}
  c->ring_t0=ktime_get_ns();
  writel(0x80000000U|(interval<<16),c->cap_regs);readl(c->cap_regs);
- schedule_delayed_work(&c->ring_expiry,msecs_to_jiffies(RING_LIMIT_MS));
+ c->ring_deadline=jiffies+msecs_to_jiffies(RING_IDLE_MS);
+ mod_delayed_work(system_wq,&c->ring_expiry,msecs_to_jiffies(RING_IDLE_MS));
  snprintf(c->report,sizeof(c->report),"RING_RUNNING interval=%u period_bytes=%u ring_bytes=%u",interval,RING_PERIOD_BYTES,RING_BYTES);
  return 0;
 fail:
@@ -275,32 +302,40 @@ fail:
 }
 static int ring_next_locked(struct ctx *c)
 {
- unsigned int n,i,produced,status,after,offset;
+ unsigned int n,i,produced,status,after,offset,lag,callback_lag;
  __le32 *data;
  u32 expected,actual;
  int ret=-EIO;
  if(!c->ring_active||c->poisoned)return -EIO;
  n=c->ring_consumed;
  c->cap_bytes=0;
- if(!wait_event_timeout(c->ring_wait,atomic_read(&c->ring_callbacks)>n,msecs_to_jiffies(1500))){ret=-ETIMEDOUT;goto fail;}
- status=readl(c->cap_regs+8);produced=status&0x07ffffffU;
+ if(!wait_event_timeout(c->ring_wait,(u32)((u32)atomic_read(&c->ring_callbacks)-n)!=0,msecs_to_jiffies(1500))){ret=-ETIMEDOUT;goto fail;}
+ status=readl(c->cap_regs+8);produced=status&RING_SENT_MASK;
  if(!(status&0x80000000U)||(status&CAP_ERR_MASK)||(readl(c->dma_regs+0x34)&DMA_ERR_MASK)){ret=-EIO;goto fail;}
  /* Require both a completed DMA callback and source frame count. Detect producer lapping
   * the consumer before and after copying. Every frame's exact timestamp is also checked.
   */
- if(produced<(n+1)*RING_PERIOD_FRAMES){ret=-EIO;goto fail;}
- if(produced>=(n+RING_PERIODS)*RING_PERIOD_FRAMES){ret=-EOVERFLOW;goto fail;}
+ lag=(produced-n*RING_PERIOD_FRAMES)&RING_SENT_MASK;
+ callback_lag=(u32)atomic_read(&c->ring_callbacks)-n;
+ if(lag<RING_PERIOD_FRAMES){ret=-EIO;goto fail;}
+ if(lag>=RING_PERIODS*RING_PERIOD_FRAMES||callback_lag>=RING_PERIODS){ret=-EOVERFLOW;goto fail;}
  offset=(n%RING_PERIODS)*RING_PERIOD_BYTES;
- dma_rmb();memcpy(c->rxbuf,(u8*)c->ringbuf+offset,RING_PERIOD_BYTES);dma_rmb();
- status=readl(c->cap_regs+8);after=status&0x07ffffffU;
- if((status&CAP_ERR_MASK)||after>=(n+RING_PERIODS)*RING_PERIOD_FRAMES){ret=-EOVERFLOW;goto fail;}
- data=c->rxbuf;
+ dma_rmb();memcpy(c->ringcopy,(u8*)c->ringbuf+offset,RING_PERIOD_BYTES);dma_rmb();
+ status=readl(c->cap_regs+8);after=status&RING_SENT_MASK;
+ lag=(after-n*RING_PERIOD_FRAMES)&RING_SENT_MASK;
+ if(!(status&0x80000000U)||(status&CAP_ERR_MASK)||lag>=RING_PERIODS*RING_PERIOD_FRAMES){ret=-EOVERFLOW;goto fail;}
+ data=c->ringcopy;
+ expected=n*RING_PERIOD_FRAMES*c->ring_interval+c->ring_interval-1;
  for(i=0;i<RING_PERIOD_FRAMES;i++){
-  expected=(u32)(((u64)n*RING_PERIOD_FRAMES+i+1)*c->ring_interval-1);
   actual=le32_to_cpu(data[i*4]);
   if(actual!=expected||(le32_to_cpu(data[i*4+3])&~15U)){ret=-EILSEQ;goto fail;}
+  expected+=c->ring_interval;
  }
  c->cap_bytes=RING_PERIOD_BYTES;c->ring_consumed=n+1;
+ c->ring_beat=!c->ring_beat;
+ writel(0x80000000U|(c->ring_interval<<16)|c->ring_beat,c->cap_regs);readl(c->cap_regs);
+ c->ring_deadline=jiffies+msecs_to_jiffies(RING_IDLE_MS);
+ mod_delayed_work(system_wq,&c->ring_expiry,msecs_to_jiffies(RING_IDLE_MS));
  snprintf(c->report,sizeof(c->report),"RING_PERIOD seq=%u frames=%u produced=%u callbacks=%d errors=0",n,RING_PERIOD_FRAMES,after,atomic_read(&c->ring_callbacks));
  return 0;
 fail:
@@ -341,12 +376,13 @@ static ssize_t ringtest_store(struct device *dev,struct device_attribute *attr,c
  struct ctx *c=dev_get_drvdata(dev);
  unsigned int periods,interval,i;char extra;int ret,stop;
  u64 elapsed,bytes;
- if(sscanf(buf,"%u %u %c",&periods,&interval,&extra)!=2||periods<1||periods>4096||
-    interval<8||interval>1000||(u64)periods*RING_PERIOD_FRAMES*interval>800000000ULL)return -EINVAL;
+ if(sscanf(buf,"%u %u %c",&periods,&interval,&extra)!=2||periods<1||periods>65536||
+    interval<8||interval>1000||(u64)periods*RING_PERIOD_FRAMES*interval>12000000000ULL)return -EINVAL;
  mutex_lock(&c->lock);
  ret=ring_begin_locked(c,interval);if(ret)goto out;
  for(i=0;i<periods;i++){
   ret=ring_next_locked(c);if(ret)goto out;
+  if(signal_pending(current)){ret=-EINTR;if(ring_halt_locked(c))ret=-EIO;else snprintf(c->report,sizeof(c->report),"FAIL ring interrupted terminated");goto out;}
   cond_resched();
  }
  elapsed=ktime_get_ns()-c->ring_t0;
@@ -404,11 +440,14 @@ static int probe(struct platform_device *pdev)
  if(!c->txbuf){ret=-ENOMEM;goto rx;}
  c->rxbuf=dma_alloc_coherent(c->rxdev,MAX_BYTES,&c->rxdma,GFP_KERNEL);
  if(!c->rxbuf){ret=-ENOMEM;goto free_tx;}
+ c->ringcopy=kvzalloc(RING_PERIOD_BYTES,GFP_KERNEL);
+ if(!c->ringcopy){ret=-ENOMEM;goto free_rx;}
  strcpy(c->report,"READY");platform_set_drvdata(pdev,c);
  ret=sysfs_create_bin_file(&dev->kobj,&capture_data_attr);
- if(ret)goto free_rx;
+ if(ret)goto free_copy;
  dev_info(dev,"AX7020 SG cyclic DMA and local guard ready\n");
  return 0;
+free_copy:kvfree(c->ringcopy);
 free_rx:dma_free_coherent(c->rxdev,MAX_BYTES,c->rxbuf,c->rxdma);
 free_tx:dma_free_coherent(c->txdev,MAX_BYTES,c->txbuf,c->txdma);
 rx:dma_release_channel(c->rx);
@@ -427,6 +466,7 @@ static int remove_dev(struct platform_device *pdev)
  dmaengine_synchronize(c->tx);dmaengine_synchronize(c->rx);
  dma_free_coherent(c->txdev,MAX_BYTES,c->txbuf,c->txdma);
  dma_free_coherent(c->rxdev,MAX_BYTES,c->rxbuf,c->rxdma);
+ kvfree(c->ringcopy);
  dma_release_channel(c->rx);dma_release_channel(c->tx);
  mutex_unlock(&c->lock);
  return 0;

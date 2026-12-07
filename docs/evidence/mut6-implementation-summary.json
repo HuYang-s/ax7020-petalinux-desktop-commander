@@ -1,0 +1,40 @@
+{
+  "profile": "multi_ring_live",
+  "hardware_id": "0x4d555436",
+  "firmware_sha256": "407b55f62c9bd35bf7793847627aa820a51f316386c1725e4d669cb54a417bf9",
+  "vivado": "2023.1",
+  "resources": {
+    "LUT": {
+      "used": 19213,
+      "total": 53200,
+      "free": 33987
+    },
+    "FF": {
+      "used": 15180,
+      "total": 106400,
+      "free": 91220
+    },
+    "BRAM": {
+      "used": 3,
+      "total": 140,
+      "free": 137
+    },
+    "DSP": {
+      "used": 0,
+      "total": 220,
+      "free": 220
+    }
+  },
+  "timing_ns": {
+    "WNS": 0.023,
+    "WHS": 0.03
+  },
+  "power_estimate_W": 1.875,
+  "power_confidence": "Low",
+  "report_sha256": {
+    "drc.rpt": "f3c74fd7f8b5e12cf765849a8f9fa4cd31659767a0707d75fcc183593a37cec4",
+    "power.rpt": "b54acab63fd3869e1d7d1769999917dd021dabdd18a62fdc3122dbd494c9dd1b",
+    "timing.rpt": "515539c5a3e8713499783a4d71567eb7f44c013b3e8152423c6e9c616ec14258",
+    "utilization.rpt": "18205a68223eb1f20ebbba3b5c78c9522b453f78a0a9c0c5bb4a04634976e7e4"
+  }
+}

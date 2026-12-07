@@ -1,3 +1,17 @@
+# MUT6 continuous SG DMA and local output guard
+
+Bench-qualified MUT6: see ../docs/MUT6-ACCEPTANCE.md. Use rebuild-live.tcl, optimize-live.tcl if timing fails, then package.py after verified build-live.log. R2 remains a rollback baseline described in ../docs/MUT5-R2-ACCEPTANCE.md. R2 RTL at f5fe319; R2 revised driver at revisions/mut5-r2/driver. Do not mix ABIs.
+
+Install ringlivectl.py and parallelctl-mut6.py as parallelctl.py beside previous scripts. The MUT6 service file uses multi_ring_live. Physical output arming is not exposed.
+
+    python3 parallelctl.py inventory
+    python3 parallelctl.py ring-test --periods 6144 --interval 10
+    python3 parallelctl.py ring-recover
+    python3 parallelctl.py ring-stream --periods 96 --interval 1000 --save
+    python3 parallelctl.py ring-recover
+
+Use ring-recover only when idle and unarmed: normal driver detach/attach and loopback. Do not reconfigure a poisoned DMA. See acceptance record for measured limits and open physical gates.
+
 # MUT5 R2 and MUT6 candidate
 
 MUT5 R2 qualification: see ../docs/MUT5-R2-ACCEPTANCE.md. R2 RTL and original build source are based on commit f5fe319; revised IRQ recovery driver in revisions/mut5-r2/driver. ringctl.py is R2 CLI. Current working RTL and driver are the MUT6 candidate; build with rebuild-live.tcl, optimize-live.tcl if needed, and package.py only after build-live.log records a successful timing-gated build. ringlivectl.py is MUT6 CLI. Do not mix the firmware/driver ABIs.

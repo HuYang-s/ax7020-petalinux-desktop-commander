@@ -5,7 +5,7 @@ module capture_stream #(
  parameter integer ADDR_BITS=7,
  parameter integer MAX_CYCLES=100000000,
  parameter integer RING_FRAMES=16384,
- parameter integer RING_MAX_CYCLES=1000000000
+ parameter integer RING_MAX_CYCLES=200000000
 )(
  (* X_INTERFACE_INFO = "xilinx.com:signal:clock:1.0 clk CLK", X_INTERFACE_PARAMETER = "ASSOCIATED_BUSIF S_AXIS:M_AXIS, ASSOCIATED_RESET rstn, FREQ_HZ 100000000" *) input wire clk,
  (* X_INTERFACE_INFO = "xilinx.com:signal:reset:1.0 rstn RST", X_INTERFACE_PARAMETER = "POLARITY ACTIVE_LOW" *) input wire rstn,
@@ -28,7 +28,8 @@ module capture_stream #(
  reg [14:0] interval,divcnt;
  reg [15:0] total,captured,packet_count;
  reg [26:0] sent;
- reg ring_mode;
+ reg ring_mode,ring_beat;
+ reg [31:0] ring_watchdog;
  reg [31:0] timestamp;
  reg [ADDR_BITS-1:0] wr_ptr,rd_ptr;
  reg [ADDR_BITS:0] fifo_count;
@@ -50,7 +51,7 @@ module capture_stream #(
  always @(posedge clk)begin
   if(!rstn || !capture_mode)begin
    started<=0;busy<=0;done<=0;overflow<=0;invalid<=0;timed_out<=0;acq_done<=0;
-   interval<=0;divcnt<=0;total<=0;captured<=0;sent<=0;timestamp<=0;ring_mode<=0;packet_count<=0;
+   interval<=0;divcnt<=0;total<=0;captured<=0;sent<=0;timestamp<=0;ring_mode<=0;ring_beat<=0;ring_watchdog<=0;packet_count<=0;
    wr_ptr<=0;rd_ptr<=0;fifo_count<=0;word_index<=0;
   end else if(!started)begin
    started<=1;interval<=control_i[30:16];total<=control_i[15:0];ring_mode<=control_i[15:0]==0;
@@ -58,7 +59,12 @@ module capture_stream #(
    else busy<=1;
   end else if(busy || timed_out)begin
    timestamp<=timestamp+1;
-   if(busy && timestamp>=(ring_mode?RING_MAX_CYCLES-1:MAX_CYCLES-1))begin
+   if (busy && ring_mode) begin
+    if (control_i[0] != ring_beat) begin ring_beat<=control_i[0];ring_watchdog<=0;end
+    else if(ring_watchdog<RING_MAX_CYCLES) ring_watchdog<=ring_watchdog+1;
+   end
+   if(busy && ((!ring_mode && timestamp>=MAX_CYCLES-1) ||
+       (ring_mode && control_i[0]==ring_beat && ring_watchdog>=RING_MAX_CYCLES-1)))begin
     busy<=0;timed_out<=1; // drain buffered frames, preserve stalled AXIS beat until explicit abort
    end else begin
     if(sample_tick)begin
