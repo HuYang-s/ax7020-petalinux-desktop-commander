@@ -1,0 +1,36 @@
+{
+  "schema": 1,
+  "tasks": [
+    {
+      "device": "uart_demo",
+      "data": "1234567890abcdef",
+      "rate": 1200
+    },
+    {
+      "device": "spi_demo",
+      "data": "000102030405060708090a0b0c0d0e0f",
+      "rate": 4000,
+      "mode": 3
+    },
+    {
+      "device": "i2c_demo",
+      "data": "10",
+      "rate": 1000,
+      "address": 80,
+      "read": 2
+    },
+    {
+      "device": "rs485_demo",
+      "data": "aa55aa55aa55aa55",
+      "rate": 2400
+    }
+  ],
+  "gpio": [
+    {
+      "device": "pwm_demo",
+      "duration_ms": 200,
+      "period_us": 1000,
+      "high_us": 250
+    }
+  ]
+}
