@@ -33,3 +33,5 @@ __pycache__/
 
 /build_live/
 /r2-qualified-local/
+
+/driver/*.bak-output

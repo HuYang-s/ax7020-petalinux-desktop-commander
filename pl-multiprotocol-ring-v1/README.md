@@ -1,3 +1,5 @@
+**Guarded output API update:** see ../docs/MUT6-PHYSICAL-OUTPUT.md. Install parallelctl-physical.py as parallelctl.py and outputlease.py with the revised driver. Positive physical commissioning pending; keep external interlock.
+
 # MUT6 continuous SG DMA and local output guard
 
 Bench-qualified MUT6: see ../docs/MUT6-ACCEPTANCE.md. Use rebuild-live.tcl, optimize-live.tcl if timing fails, then package.py after verified build-live.log. R2 remains a rollback baseline described in ../docs/MUT5-R2-ACCEPTANCE.md. R2 RTL at f5fe319; R2 revised driver at revisions/mut5-r2/driver. Do not mix ABIs.

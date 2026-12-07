@@ -18,11 +18,14 @@
 #include <linux/wait.h>
 #include <linux/vmalloc.h>
 #include <linux/sched/signal.h>
+#include <linux/delay.h>
 #define MAX_BYTES (1024*1024)
 struct ctx {
  struct dma_chan *tx,*rx;
  struct device *txdev,*rxdev;
- struct mutex lock;
+ struct mutex lock,guard_lock;
+ pid_t guard_owner;
+ bool guard_beat;
  struct completion txdone,rxdone;
  void *txbuf,*rxbuf;
  dma_addr_t txdma,rxdma;
@@ -399,16 +402,57 @@ static ssize_t guard_status_show(struct device *dev,struct device_attribute *att
  return sysfs_emit(buf,"0x%08x\n",readl(c->safety_regs+8));
 }
 static DEVICE_ATTR_RO(guard_status);
-/* Only disarm is exposed until the independent external cutoff is wired and verified. */
+/* Physical permit remains a hard prerequisite. Each explicit arm creates
+ * a single process-owned lease; a heartbeat can never arm/rearm the guard.
+ * Driver does not assert external permission or automatically feed watchdog. */
+static void guard_off(struct ctx *c)
+{
+ writel(0,c->safety_regs);readl(c->safety_regs);
+ c->guard_owner=0;c->guard_beat=false;
+}
 static ssize_t guard_disarm_store(struct device *dev,struct device_attribute *attr,const char *buf,size_t count)
 {
  struct ctx *c=dev_get_drvdata(dev);unsigned int v;
  if(kstrtouint(buf,10,&v)||v!=1)return -EINVAL;
- writel(0,c->safety_regs);readl(c->safety_regs);return count;
+ mutex_lock(&c->guard_lock);guard_off(c);mutex_unlock(&c->guard_lock);
+ return count;
 }
 static DEVICE_ATTR_WO(guard_disarm);
+static ssize_t guard_arm_store(struct device *dev,struct device_attribute *attr,const char *buf,size_t count)
+{
+ struct ctx *c=dev_get_drvdata(dev);unsigned int v,status;int ret=0;
+ if(kstrtouint(buf,10,&v)||v!=1)return -EINVAL;
+ mutex_lock(&c->lock);mutex_lock(&c->guard_lock);
+ if(c->poisoned||c->ring_active){ret=-EBUSY;goto out;}
+ status=readl(c->safety_regs+8);
+ if(status&1){ret=-EBUSY;goto out;}
+ if((status&6)!=6){ret=-EPERM;goto out;}
+ guard_off(c);udelay(1);
+ if((readl(c->safety_regs+8)&15)!=14){ret=-EPERM;goto out;}
+ writel(0x53414600U,c->safety_regs);readl(c->safety_regs);udelay(1);
+ if((readl(c->safety_regs+8)&7)!=7){guard_off(c);ret=-EIO;goto out;}
+ c->guard_owner=task_tgid_nr(current);
+out:
+ mutex_unlock(&c->guard_lock);mutex_unlock(&c->lock);
+ return ret?ret:count;
+}
+static DEVICE_ATTR_WO(guard_arm);
+static ssize_t guard_heartbeat_store(struct device *dev,struct device_attribute *attr,const char *buf,size_t count)
+{
+ struct ctx *c=dev_get_drvdata(dev);unsigned int v;int ret=0;
+ if(kstrtouint(buf,10,&v)||v!=1)return -EINVAL;
+ mutex_lock(&c->guard_lock);
+ if(!c->guard_owner||c->guard_owner!=task_tgid_nr(current)){ret=-EPERM;goto out;}
+ if((readl(c->safety_regs+8)&7)!=7){guard_off(c);ret=-EIO;goto out;}
+ c->guard_beat=!c->guard_beat;
+ writel(0x53414600U|c->guard_beat,c->safety_regs);readl(c->safety_regs);udelay(1);
+ if((readl(c->safety_regs+8)&7)!=7){guard_off(c);ret=-EIO;}
+out:
+ mutex_unlock(&c->guard_lock);return ret?ret:count;
+}
+static DEVICE_ATTR_WO(guard_heartbeat);
 
-static struct attribute *attrs_attrs[]={&dev_attr_report.attr,&dev_attr_selftest.attr,&dev_attr_capture.attr,&dev_attr_ring_start.attr,&dev_attr_ring_next.attr,&dev_attr_ring_stop.attr,&dev_attr_ringtest.attr,&dev_attr_guard_status.attr,&dev_attr_guard_disarm.attr,NULL};
+static struct attribute *attrs_attrs[]={&dev_attr_report.attr,&dev_attr_selftest.attr,&dev_attr_capture.attr,&dev_attr_ring_start.attr,&dev_attr_ring_next.attr,&dev_attr_ring_stop.attr,&dev_attr_ringtest.attr,&dev_attr_guard_status.attr,&dev_attr_guard_disarm.attr,&dev_attr_guard_arm.attr,&dev_attr_guard_heartbeat.attr,NULL};
 ATTRIBUTE_GROUPS(attrs);
 static int probe(struct platform_device *pdev)
 {
@@ -430,7 +474,7 @@ static int probe(struct platform_device *pdev)
  writel(0,c->safety_regs);readl(c->safety_regs);
  writel(0,c->cap_regs);
  init_waitqueue_head(&c->ring_wait);INIT_DELAYED_WORK(&c->ring_expiry,ring_expire);
- mutex_init(&c->lock);init_completion(&c->txdone);init_completion(&c->rxdone);
+ mutex_init(&c->lock);mutex_init(&c->guard_lock);init_completion(&c->txdone);init_completion(&c->rxdone);
  c->tx=dma_request_chan(dev,"tx");
  if(IS_ERR(c->tx))return PTR_ERR(c->tx);
  c->rx=dma_request_chan(dev,"rx");
@@ -462,7 +506,7 @@ static int remove_dev(struct platform_device *pdev)
  sysfs_remove_bin_file(&pdev->dev.kobj,&capture_data_attr);
  mutex_lock(&c->lock);
  if(c->poisoned||c->ring_active){mutex_unlock(&c->lock);return -EBUSY;}
- writel(0,c->safety_regs);readl(c->safety_regs);
+ mutex_lock(&c->guard_lock);guard_off(c);mutex_unlock(&c->guard_lock);
  dmaengine_synchronize(c->tx);dmaengine_synchronize(c->rx);
  dma_free_coherent(c->txdev,MAX_BYTES,c->txbuf,c->txdma);
  dma_free_coherent(c->rxdev,MAX_BYTES,c->rxbuf,c->rxdma);
