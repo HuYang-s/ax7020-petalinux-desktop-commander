@@ -107,7 +107,9 @@ def load(isolated):
     blob = (FW/"axi_control.dtbo").read_bytes()
     old_path = read(FW_PATH)
     try:
-        write(FW_PATH, str(FW))
+        FW_PATH.write_bytes(str(FW).encode())
+        if FW_PATH.read_bytes() != str(FW).encode() + b"\n":
+            raise RuntimeError("firmware search path readback mismatch")
         OVERLAY.mkdir()
         # configfs binary attributes must receive the complete overlay.
         with (OVERLAY/"dtbo").open("wb", buffering=0) as fd:
@@ -120,7 +122,7 @@ def load(isolated):
         print("LOAD FAILED: inspect manager state and overlay before retry", file=sys.stderr)
         raise
     finally:
-        write(FW_PATH, old_path)
+        FW_PATH.write_bytes(old_path.encode() if old_path else b"\x00")
     print("PL_LOAD_PASS")
 
 @contextlib.contextmanager
