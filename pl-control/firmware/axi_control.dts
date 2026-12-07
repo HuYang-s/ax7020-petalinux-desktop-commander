@@ -1,0 +1,24 @@
+/dts-v1/;
+/plugin/;
+/ {
+    fragment@0 {
+        target-path = "/fpga-full";
+        __overlay__ {
+            firmware-name = "axi_control.bit.bin";
+            #address-cells = <1>;
+            #size-cells = <1>;
+            pl-command@41200000 {
+                compatible = "generic-uio";
+                linux,uio-name = "ax7020-pl-command";
+                reg = <0x41200000 0x10000>;
+                status = "okay";
+            };
+            pl-status@41210000 {
+                compatible = "generic-uio";
+                linux,uio-name = "ax7020-pl-status";
+                reg = <0x41210000 0x10000>;
+                status = "okay";
+            };
+        };
+    };
+};
